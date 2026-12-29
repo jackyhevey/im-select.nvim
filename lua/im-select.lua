@@ -146,7 +146,7 @@ local function change_im_select(cmd, method)
         M.closed = false
         local ok, err = pcall(cmd, method)
         if not ok then
-            vim.api.nvim_err_writeln("[im-select]: command function failed: " .. tostring(err))
+            vim.notify("[im-select]: command function failed: " .. tostring(err), vim.log.levels.ERROR)
         end
         M.closed = true
         -- 函数式调用通常是同步的（如 LuaJIT FFI 直接调 TIS API），
@@ -183,7 +183,7 @@ local function change_im_select(cmd, method)
         end)
     )
     if not handle then
-        vim.api.nvim_err_writeln([[[im-select]: Failed to spawn process for ]] .. cmd)
+        vim.notify([[[im-select]: Failed to spawn process for ]] .. cmd)
     end
 
     if not C.async_switch_im then
@@ -221,7 +221,7 @@ M.setup = function(opts)
 
     if type(C.default_command) ~= "function" and vim.fn.executable(C.default_command[1]) ~= 1 then
         if not C.keep_quiet_on_no_binary then
-            vim.api.nvim_err_writeln([[[im-select]: binary tools missed, please follow installation manual in README]])
+            vim.notify([[[im-select]: binary tools missed, please follow installation manual in README]])
         end
         return
     end
