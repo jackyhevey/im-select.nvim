@@ -62,7 +62,10 @@ local function call(method, arg)
     end
     if arg then
         local value = ffi.new("const char*[1]", { arg })
-        dbus.dbus_message_append_args(msg, TYPE_STRING, value, END)
+        if dbus.dbus_message_append_args(msg, TYPE_STRING, value, END) == 0 then
+            dbus.dbus_message_unref(msg)
+            return nil, "添加 D-Bus 参数失败"
+        end
     end
 
     local reply = dbus.dbus_connection_send_with_reply_and_block(conn, msg, TIMEOUT_MS, err)
@@ -71,15 +74,6 @@ local function call(method, arg)
         return nil, take_error()
     end
     return reply
-end
-
-function M.switch(name)
-    local reply, e = call("SetCurrentIM", name)
-    if not reply then
-        return nil, e
-    end
-    dbus.dbus_message_unref(reply)
-    return true
 end
 
 function M.get()
@@ -96,6 +90,28 @@ function M.get()
     end
     dbus.dbus_message_unref(reply)
     return name, e
+end
+
+--- 切换输入法，name 是 fcitx5 的内部名称，如 keyboard-us、pinyin、rime
+function M.switch(name)
+    if type(name) ~= "string" then
+        return nil, "输入法名称必须是字符串"
+    end
+    local reply, e = call("SetCurrentIM", name)
+    if not reply then
+        return nil, e
+    end
+    dbus.dbus_message_unref(reply)
+
+    -- 名称无效时 fcitx5 不报错，所以读回来确认
+    local current, get_err = M.get()
+    if not current then
+        return nil, get_err
+    end
+    if current ~= name then
+        return nil, ("没有切换到 %s，当前是 %s"):format(name, current)
+    end
+    return true
 end
 
 return M
