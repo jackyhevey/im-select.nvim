@@ -143,14 +143,9 @@ end
 
 local function change_im_select(cmd, method)
     if type(cmd) == "function" then
-        M.closed = false
-        local ok, err = pcall(cmd, method)
-        if not ok then
-            vim.notify("[im-select]: command function failed: " .. tostring(err), vim.log.levels.ERROR)
-        end
-        M.closed = true
-        -- 函数式调用通常是同步的（如 LuaJIT FFI 直接调 TIS API），
-        -- 无需 spawn/vim.wait；若函数内部自己起了异步任务，需自行管理同步点
+        vim.schedule(function()
+            pcall(cmd, method)
+        end)
         return
     end
 
