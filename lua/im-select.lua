@@ -72,20 +72,8 @@ local function set_default_config()
         C.default_method_selected = false
     else
         -- 0 for close, 1 for inactive, 2 for active
-        C.default_command = { "fcitx-remote" }
-        C.default_method_selected = "1"
-        if vim.fn.executable("fcitx5-remote") == 1 then
-            -- fcitx5-remote -n: rime/keyboard-us
-            -- fcitx5-remote -s rime
-            -- fcitx5-remote -s keyboard-us
-            C.default_command = { "fcitx5-remote" }
-            C.default_method_selected = "keyboard-us"
-        elseif vim.fn.executable("ibus") == 1 then
-            -- ibus engine xkb:us::eng
-            -- ibus engine rime
-            C.default_command = { "ibus", "engine" }
-            C.default_method_selected = "xkb:us::eng"
-        end
+        C.default_command = require("backend.linux").switch
+        C.default_method_selected = "keyboard-us"
     end
 end
 
