@@ -71,9 +71,20 @@ local function set_default_config()
         C.default_command = require("backend.windows").set_ime_state
         C.default_method_selected = false
     else
-        -- 0 for close, 1 for inactive, 2 for active
-        C.default_command = require("backend.linux").switch
-        C.default_method_selected = "keyboard-us"
+        local ok, linux = pcall(require, "backend.linux")
+        if ok and linux.get() then
+            C.default_command = linux.switch
+            C.default_method_selected = "keyboard-us"
+        elseif vim.fn.executable("fcitx5-remote") == 1 then
+            C.default_command = { "fcitx5-remote" }
+            C.default_method_selected = "keyboard-us"
+        elseif vim.fn.executable("ibus") == 1 then
+            C.default_command = { "ibus", "engine" }
+            C.default_method_selected = "xkb:us::eng"
+        else
+            C.default_command = { "fcitx-remote" }
+            C.default_method_selected = "keyboard-us"
+        end
     end
 end
 
